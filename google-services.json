@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "185926761291",
+    "project_id": "seva-kunj-mithai-ghat",
+    "storage_bucket": "seva-kunj-mithai-ghat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:185926761291:android:56933b52bf7b2a94ee86ce",
+        "android_client_info": {
+          "package_name": "com.sevakunj.mithaighar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "185926761291-6c293upp704v02dcj15avq3oa6n4919u.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVH6nhvwAoNCnMeobNw0TRyyYnCqVwEbw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "185926761291-6c293upp704v02dcj15avq3oa6n4919u.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
