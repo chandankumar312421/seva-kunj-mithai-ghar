@@ -38,7 +38,7 @@ class SevaKunjApp extends StatelessWidget {
               foregroundColor: Colors.white,
               elevation: 2,
             ),
-            cardTheme: CardTheme(
+            cardTheme: CardThemeData(
               elevation: 1.5,
               color: Colors.white,
               shape: RoundedRectangleBorder(
