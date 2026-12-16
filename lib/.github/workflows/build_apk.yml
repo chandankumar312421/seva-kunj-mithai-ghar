@@ -1,0 +1,114 @@
+name: Build Seva Kunj Mithai Ghar APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: 'stable'
+
+      - name: Generate Android project files
+        run: |
+          flutter create --platforms=android --org com.sevakunj --project-name mithaighar .
+
+      - name: Configure Firebase and Gradle
+        run: |
+          python3 - << 'EOF'
+          import os, shutil
+
+          if os.path.exists("google-services.json"):
+              shutil.copy("google-services.json", "android/app/google-services.json")
+          elif os.path.exists("google-services (1).json"):
+              shutil.copy("google-services (1).json", "android/app/google-services.json")
+          else:
+              raise FileNotFoundError("google-services.json not found in repository root!")
+
+          if os.path.exists("android/settings.gradle"):
+              with open("android/settings.gradle", "r") as f:
+                  s = f.read()
+              if "com.google.gms.google-services" not in s:
+                  s = s.replace(
+                      'id "com.android.application"',
+                      'id "com.google.gms.google-services" version "4.4.2" apply false\n    id "com.android.application"'
+                  )
+              with open("android/settings.gradle", "w") as f:
+                  f.write(s)
+          elif os.path.exists("android/settings.gradle.kts"):
+              with open("android/settings.gradle.kts", "r") as f:
+                  s = f.read()
+              if "com.google.gms.google-services" not in s:
+                  s = s.replace(
+                      'id("com.android.application")',
+                      'id("com.google.gms.google-services") version "4.4.2" apply false\n    id("com.android.application")'
+                  )
+              with open("android/settings.gradle.kts", "w") as f:
+                  f.write(s)
+
+          if os.path.exists("android/app/build.gradle"):
+              with open("android/app/build.gradle", "r") as f:
+                  b = f.read()
+              if "com.google.gms.google-services" not in b:
+                  b = b.replace(
+                      'id "com.android.application"',
+                      'id "com.android.application"\n    id "com.google.gms.google-services"'
+                  )
+              b = b.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+              b = b.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 23")
+              if "multiDexEnabled" not in b:
+                  b = b.replace("targetSdk =", "multiDexEnabled = true\n        targetSdk =")
+                  b = b.replace("targetSdkVersion", "multiDexEnabled true\n        targetSdkVersion")
+              with open("android/app/build.gradle", "w") as f:
+                  f.write(b)
+          elif os.path.exists("android/app/build.gradle.kts"):
+              with open("android/app/build.gradle.kts", "r") as f:
+                  b = f.read()
+              if "com.google.gms.google-services" not in b:
+                  b = b.replace(
+                      'id("com.android.application")',
+                      'id("com.android.application")\n    id("com.google.gms.google-services")'
+                  )
+              b = b.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+              if "multiDexEnabled" not in b:
+                  b = b.replace("targetSdk =", "multiDexEnabled = true\n        targetSdk =")
+              with open("android/app/build.gradle.kts", "w") as f:
+                  f.write(b)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r") as f:
+                  m = f.read()
+              m = m.replace('android:label="mithaighar"', 'android:label="Seva Kunj Mithai Ghar"')
+              if "android.permission.INTERNET" not in m:
+                  m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application')
+              with open(manifest_path, "w") as f:
+                  f.write(m)
+          EOF
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK file
+        uses: actions/upload-artifact@v4
+        with:
+          name: Seva-Kunj-Mithai-Ghar-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
