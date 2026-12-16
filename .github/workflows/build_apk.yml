@@ -26,6 +26,7 @@ jobs:
 
       - name: Generate Android project files
         run: |
+          rm -rf android
           flutter create --platforms=android --org com.sevakunj --project-name mithaighar .
 
       - name: Configure Firebase and Gradle
@@ -38,19 +39,9 @@ jobs:
           elif os.path.exists("google-services (1).json"):
               shutil.copy("google-services (1).json", "android/app/google-services.json")
           else:
-              raise FileNotFoundError("google-services.json not found in repository root!")
+              raise FileNotFoundError("google-services.json not found!")
 
-          if os.path.exists("android/settings.gradle"):
-              with open("android/settings.gradle", "r") as f:
-                  s = f.read()
-              if "com.google.gms.google-services" not in s:
-                  s = s.replace(
-                      'id "com.android.application"',
-                      'id "com.google.gms.google-services" version "4.4.2" apply false\n    id "com.android.application"'
-                  )
-              with open("android/settings.gradle", "w") as f:
-                  f.write(s)
-          elif os.path.exists("android/settings.gradle.kts"):
+          if os.path.exists("android/settings.gradle.kts"):
               with open("android/settings.gradle.kts", "r") as f:
                   s = f.read()
               if "com.google.gms.google-services" not in s:
@@ -60,8 +51,29 @@ jobs:
                   )
               with open("android/settings.gradle.kts", "w") as f:
                   f.write(s)
+          elif os.path.exists("android/settings.gradle"):
+              with open("android/settings.gradle", "r") as f:
+                  s = f.read()
+              if "com.google.gms.google-services" not in s:
+                  s = s.replace(
+                      'id "com.android.application"',
+                      'id "com.google.gms.google-services" version "4.4.2" apply false\n    id "com.android.application"'
+                  )
+              with open("android/settings.gradle", "w") as f:
+                  f.write(s)
 
-          if os.path.exists("android/app/build.gradle"):
+          if os.path.exists("android/app/build.gradle.kts"):
+              with open("android/app/build.gradle.kts", "r") as f:
+                  b = f.read()
+              if "com.google.gms.google-services" not in b:
+                  b = b.replace(
+                      'id("com.android.application")',
+                      'id("com.android.application")\n    id("com.google.gms.google-services")'
+                  )
+              b = b.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+              with open("android/app/build.gradle.kts", "w") as f:
+                  f.write(b)
+          elif os.path.exists("android/app/build.gradle"):
               with open("android/app/build.gradle", "r") as f:
                   b = f.read()
               if "com.google.gms.google-services" not in b:
@@ -71,33 +83,17 @@ jobs:
                   )
               b = b.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
               b = b.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 23")
-              if "multiDexEnabled" not in b:
-                  b = b.replace("targetSdk =", "multiDexEnabled = true\n        targetSdk =")
-                  b = b.replace("targetSdkVersion", "multiDexEnabled true\n        targetSdkVersion")
               with open("android/app/build.gradle", "w") as f:
                   f.write(b)
-          elif os.path.exists("android/app/build.gradle.kts"):
-              with open("android/app/build.gradle.kts", "r") as f:
-                  b = f.read()
-              if "com.google.gms.google-services" not in b:
-                  b = b.replace(
-                      'id("com.android.application")',
-                      'id("com.android.application")\n    id("com.android.application")'
-                  )
-              b = b.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
-              if "multiDexEnabled" not in b:
-                  b = b.replace("targetSdk =", "multiDexEnabled = true\n        targetSdk =")
-              with open("android/app/build.gradle.kts", "w") as f:
-                  f.write(b)
 
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r") as f:
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest):
+              with open(manifest, "r") as f:
                   m = f.read()
               m = m.replace('android:label="mithaighar"', 'android:label="Seva Kunj Mithai Ghar"')
               if "android.permission.INTERNET" not in m:
                   m = m.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application')
-              with open(manifest_path, "w") as f:
+              with open(manifest, "w") as f:
                   f.write(m)
           EOF
 
